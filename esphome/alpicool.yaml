@@ -282,7 +282,8 @@ sensor:
             id(g_right_tc_halt)  = s(p[25]);
             id(g_right_current)  = s(p[26]);
 
-            id(right_temp).publish_state((float)id(g_right_current));
+            // without the divider the right zone reports -128 (no reading)
+            id(right_temp).publish_state(p[26] == 0x80 ? NAN : (float)id(g_right_current));
             id(right_target_num).publish_state((float)id(g_right_target));
           }
         }

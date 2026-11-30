@@ -8,7 +8,7 @@ from bleak import BleakClient
 from bleak.exc import BleakError
 from bleak_retry_connector import establish_connection
 
-from .const import FRIDGE_NOTIFY_UUID, FRIDGE_RW_CHARACTERISTIC_UUID, Request
+from .const import FRIDGE_NOTIFY_UUID, FRIDGE_RW_CHARACTERISTIC_UUID, NO_SENSOR, Request
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -176,6 +176,9 @@ class FridgeApi:
                     "right_tc_halt": _to_signed_byte(payload[25]),
                     "right_current": _to_signed_byte(payload[26]),
                     "running_status": payload[27],
+                    # Without the divider the fridge is one compartment and the
+                    # right zone reports no reading: -128 (0x80)
+                    "divider_in": payload[26] != NO_SENSOR,
                 }
                 self.status.update(dual_zone_status)
 

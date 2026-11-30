@@ -16,8 +16,6 @@ from .api import FridgeApi
 from .const import (
     DOMAIN,
     PRESET_ECO,
-    PRESET_FREEZER,
-    PRESET_FRIDGE,
     PRESET_MAX,
 )
 from .entity import AlpicoolEntity
@@ -81,13 +79,17 @@ class AlpicoolClimateZone(AlpicoolEntity, ClimateEntity):
     @property
     def preset_modes(self) -> list[str] | None:
         """Return a list of available preset modes."""
-        if self._is_dual_zone:
-            return [PRESET_FRIDGE, PRESET_FREEZER]
         return [PRESET_MAX, PRESET_ECO]
 
     @property
     def available(self) -> bool:
-        """Return True if the device and this specific zone are available."""
+        """Return True if the device and this specific zone are available.
+
+        A dual-zone fridge without its divider is one compartment: the right zone
+        reports no reading and is unavailable until the divider is back.
+        """
+        if self._zone == "right" and not self.api.status.get("divider_in", True):
+            return False
         return super().available
 
     @property
@@ -109,8 +111,6 @@ class AlpicoolClimateZone(AlpicoolEntity, ClimateEntity):
     def preset_mode(self) -> str | None:
         """Return the current preset mode."""
         run_mode = self.api.status.get("run_mode")
-        if self._is_dual_zone:
-            return PRESET_FREEZER if run_mode == 1 else PRESET_FRIDGE
         return PRESET_ECO if run_mode == 1 else PRESET_MAX
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
@@ -134,8 +134,7 @@ class AlpicoolClimateZone(AlpicoolEntity, ClimateEntity):
 
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Set new preset mode."""
-        is_mode_1 = preset_mode in [PRESET_ECO, PRESET_FREEZER]
-        run_mode_value = 1 if is_mode_1 else 0
+        run_mode_value = 1 if preset_mode == PRESET_ECO else 0
         await self.api.async_set_values({"run_mode": run_mode_value})
         await asyncio.sleep(0.5)
         if await self.api.update_status():
