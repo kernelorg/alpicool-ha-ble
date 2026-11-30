@@ -24,7 +24,10 @@ This component was inspired by the prior work done by klightspeed's [BrassMonkey
     * Battery saver
 
 ## Dual-Zone Support
-This integration supports !!!untested!!! **both single and dual-zone fridges**. 
+This integration supports **both single and dual-zone fridges**. 
+
+* The **divider** is detected automatically: without it a dual-zone fridge is one compartment and reports no reading for the right zone (`-128`, `0x80`). The `... Right` entity is then unavailable, and comes back as soon as the divider is in again.
+* Every model has the same two presets, **Max** and **Eco**. On dual-zone models some apps call them *Fridge* (Max) and *Freezer* (Eco).
 
 * For **dual-zone** models, it will create two `climate` entities (`... Left` and `... Right`), which will both become available.
 * For **single-zone** models, it will also create two `climate` entities, but the `... Right` entity will remain permanently `unavailable` as the fridge does not report data for it. You can disable or hide this second entity in Home Assistant.
@@ -52,8 +55,7 @@ Configuration is done via the Home Assistant UI.
 1.  Navigate to **Settings > Devices & Services**.
 2.  Home Assistant should automatically discover your fridge if it is powered on and nearby. If so, click **Configure** on the discovered device card.
 3.  If it's not discovered automatically, click **Add Integration**, search for "Alpicool BLE", and follow the prompts to select your device.
-4.  Select "dual_zone_modes" if your freezer has a Freezer or Fridge Mode. This will disable seperate controls, when the device is in fridge mode.
-5.  Press the pairing button on the fridge, if "APP" is written on the display.
+4.  Press the pairing button on the fridge, if "APP" is written on the display.
 
 ***
 ## Technical Details & Protocol Quirks

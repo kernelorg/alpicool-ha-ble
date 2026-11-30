@@ -7,11 +7,14 @@ DOMAIN = "alpicool_ble"
 FRIDGE_RW_CHARACTERISTIC_UUID = "00001235-0000-1000-8000-00805f9b34fb"
 FRIDGE_NOTIFY_UUID = "00001236-0000-1000-8000-00805f9b34fb"
 
+# Right-zone temperature byte when the divider is out (no reading)
+NO_SENSOR = 0x80
+
 # --- Presets ---
+# Every model has the same two run modes: Max (0) and Eco (1). Dual-zone models
+# label them "Fridge" / "Freezer" in some apps, but the values are the same.
 PRESET_ECO = "Eco"
 PRESET_MAX = "Max"
-PRESET_FRIDGE = "Fridge"
-PRESET_FREEZER = "Freezer"
 
 
 class Request:
